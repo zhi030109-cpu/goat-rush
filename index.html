@@ -189,8 +189,13 @@ async function worker(acc,goods,endTs,shared){
         return;
       }
       var m=msgOf(r);
+      if(/还没开始|未开始|尚未开始|太火爆|请稍后|请勿重复提交|重复提交|访问频繁|操作频繁/.test(m)){
+        var tc=Date.now();
+        if(m!==lastErr||tc-lastLog>5000){log(label+" 未成："+m+"（继续连打）");lastErr=m;lastLog=tc;}
+        await sleep(200);continue;
+      }
       if(/售罄|已售完|库存不足|已结束|活动结束/.test(m)){log(label+" 停止："+m);shared.done=true;return;}
-      if(/限购|已购买|超过.*上限|重复/.test(m)){log(label+" 该号停止："+m);return;}
+      if(/限购|已购买|购买上限|超过.*上限/.test(m)){log(label+" 该号停止："+m);return;}
       if(/401|请先登录|登录过期/.test(m)){acc._token=null;acc._loginP=null;continue;}
       var t=Date.now();
       if(m!==lastErr||t-lastLog>5000){log(label+" 未成："+m+"（连打中）");lastErr=m;lastLog=t;}
