@@ -49,8 +49,8 @@ button.ghost{background:#f1f1f4;color:#333}button.danger{background:#fdecec;colo
 <input id="num" type="number" value="1" placeholder="数量"></div>
 <div class="row"><input id="startAt" type="datetime-local" value="2026-12-29T18:18">
 <input id="endAt" type="datetime-local" value="2026-12-29T18:48"></div>
-<input id="goodsId" placeholder="商品ID（武装自动查，可手填）">
-<input id="batchId" placeholder="批次ID batch_id（武装自动查，可手填）">
+<input id="goodsId" value="235" placeholder="商品ID">
+<input id="batchId" value="17" placeholder="批次ID batch_id">
 <div id="countdown" style="font-size:18px;font-weight:700;padding:6px 0"></div>
 <p class="tip">点底部「武装」：每号登录、查商品/批次ID、查汇付 pay_way 缓存，到点直接连打。成功或售罄/到结束时间停。</p></section>
 
@@ -80,7 +80,7 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function ok(r){return r&&Number(r.code)===1;}
 function msgOf(r){return(r&&(r.msg||r.message))||JSON.stringify(r).slice(0,200);}
 async function api(method,path,body,token){
-  var h={"Content-Type":"application/json"};if(token)h.token=token;
+  var h={"Content-Type":"application/json","version":"2.0.0"};if(token)h.token=token;
   var opt={method:method,headers:h};
   if(method!=="GET"&&body!==undefined)opt.body=JSON.stringify(body||{});
   var resp;
@@ -170,10 +170,7 @@ async function worker(acc,goods,endTs,shared){
   while(running&&!shared.done&&Date.now()<endTs){
     try{
       var token=await ensureToken(acc);
-      var body={pay_way:acc._payWay||"huifu",num:parseInt($("num").value,10)||1,
-        goods_id:isNaN(Number(goods.id))?goods.id:Number(goods.id),
-        goods_type:goods.goods_type,price:""};
-      if(goods.batch_id)body.batch_id=isNaN(Number(goods.batch_id))?goods.batch_id:Number(goods.batch_id);
+      var body={goods_type:2,goods_id:235,num:1,pay_type:4,pay_way:"huifu",batch_id:17,price:1,user_coupon_id:null};
       var r=await api("POST","/order/pay/CreateOrder",body,token);
       if(ok(r)){
         shared.done=true;
